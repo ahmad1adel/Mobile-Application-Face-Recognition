@@ -1,0 +1,399 @@
+# ==========================================
+# PYTHON ENVIRONMENT & PACKAGES
+# ==========================================
+
+# Virtual Environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+*.py[cod]
+__pycache__/
+*.so
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Byte-compiled / optimized / DLL files
+*.py[cod]
+*$py.class
+__pycache__/
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PEP 582
+__pypackages__/
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ==========================================
+# FLASK BACKEND SPECIFIC
+# ==========================================
+
+# Flask Instance Folder
+instance/
+.webassets-cache
+
+# Flask uploaded files
+FlaskProject/static/uploads/*
+!FlaskProject/static/uploads/.gitkeep
+
+# Face Database (Large Binary File)
+FlaskProject/data/face_db.pkl
+FlaskProject/face_db.pkl
+
+# YOLO Model Weights (Large, usually auto-downloaded)
+FlaskProject/yolov8n.pt
+FlaskProject/models/*.pt
+!FlaskProject/models/.gitkeep
+
+# Temporary processing files
+FlaskProject/temp/
+FlaskProject/temp_*
+*.tmp
+
+# ==========================================
+# NODEJS / MOBILE / REACT NATIVE
+# ==========================================
+
+# Node modules
+Mobile/node_modules/
+node_modules/
+
+# Logs
+Mobile/npm-debug.log*
+Mobile/yarn-debug.log*
+Mobile/yarn-error.log*
+logs/
+*.log
+
+# Runtime data
+Mobile/.expo/
+.expo/
+expo-manifest.json
+
+# Mobile build artifacts
+Mobile/android/
+Mobile/ios/
+*.apk
+*.aab
+*.ipa
+
+# Expo cache & metadata
+.expo-shared/
+.expo/
+expo.json
+
+# Gradle cache (Android)
+.gradle/
+gradle/
+local.properties
+
+# IDEs Specific
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ==========================================
+# IDE & EDITOR CONFIGURATIONS
+# ==========================================
+
+# VSCode
+.vscode/
+*.code-workspace
+.vscode/settings.json
+.vscode/launch.json
+.vscode/extensions.json
+
+# PyCharm
+.idea/
+*.iml
+*.iws
+*.ipr
+.idea_modules/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+.vim/
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# Nano
+.nano/
+
+# ==========================================
+# OS SPECIFIC
+# ==========================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Icon?
+
+# Windows
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.exe
+*.msi
+
+# Linux
+.directory
+.Trash/
+.Trash-*
+
+# ==========================================
+# BUILD & DISTRIBUTION
+# ==========================================
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Setuptools
+setup.py.bak
+
+# ==========================================
+# DATABASE FILES
+# ==========================================
+
+# Pickle databases
+*.pkl
+*.pickle
+data/*.pkl
+data/*.pickle
+
+# SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# TEMPORARY & BACKUP FILES
+# ==========================================
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.back
+*~
+*.swp
+*.swo
+
+# OS temp files
+.~*
+~$*
+
+# ==========================================
+# SECRETS & CREDENTIALS
+# ==========================================
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+.venv
+.secrets
+secrets/
+
+# API Keys & Config (Never commit!)
+config/secrets.json
+credentials.json
+api_keys.txt
+
+# ==========================================
+# UNIT TESTS & COVERAGE
+# ==========================================
+
+# pytest
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# unittest
+.unittest/
+
+# tox
+.tox/
+
+# Coverage reports
+coverage.xml
+*.cover
+
+# ==========================================
+# DOCUMENTATION & REPORTS
+# ==========================================
+
+# Generated documentation
+docs/_build/
+docs/.buildinfo
+site/
+
+# Test reports
+test-report.html
+test-results.xml
+
+# ==========================================
+# DEBUGGING & PROFILING
+# ==========================================
+
+# Profiler output
+*.prof
+*.profile
+*.pstats
+
+# Debugger files
+.debugger/
+.pdb_history
+
+# ==========================================
+# AUDIO/VIDEO FILES (Optional - if storing media)
+# ==========================================
+
+# Large media files
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.flv
+*.mp3
+*.wav
+*.flac
+
+# ==========================================
+# PROJECT SPECIFIC FILES
+# ==========================================
+
+# Model training outputs
+training_logs/
+checkpoints/
+models/backups/
+
+# Analysis outputs
+results/
+outputs/
+reports/
+
+# Evaluation results
+*.xlsx
+*.xls
+eval_results.json
+
+# ==========================================
+# PACKAGE LOCK FILES (Optional - keep if you want)
+# ==========================================
+
+# Uncomment if you want to lock dependencies
+# package-lock.json
+# yarn.lock
+
+# ==========================================
+# DOCKER (If using Docker)
+# ==========================================
+
+.dockerignore
+docker-compose.override.yml
+.docker/
+
+# ==========================================
+# CI/CD
+# ==========================================
+
+.github/workflows/secrets.json
+.gitlab-ci.yml.local
+.travis/secrets/
+
+# ==========================================
+# MISC
+# ==========================================
+
+# Don't commit large files
+*.mp4
+*.mov
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# Generated files
+*.pyc
+*.pyo
+*.pyd
+.webassets-cache
+
+# Notes
+notes.txt
+TODO.txt
+NOTES.md
+
+# ==========================================
+# GIT
+# ==========================================
+
+# Git merge conflicts
+*.orig

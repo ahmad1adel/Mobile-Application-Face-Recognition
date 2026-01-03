@@ -1,0 +1,430 @@
+================================================================================
+FACE RECOGNITION APPLICATION - COMPLETE LIBRARY & DEPENDENCY INVENTORY
+================================================================================
+Generated: December 7, 2025
+Project Structure: FlaskProject (Backend) + Mobile (React Native + Expo)
+
+================================================================================
+PART 1: MOBILE APPLICATION (React Native + Expo)
+================================================================================
+
+Framework & Core:
+  - react: 19.1.0
+  - react-native: 0.81.5
+  - expo: ~54.0.25
+
+Core Dependencies:
+  - axios: ^1.13.2
+  - expo-image-picker: ^17.0.8
+  - expo-modules-core: ^3.0.26
+
+Development Dependencies:
+  - expo-module-scripts: ^5.0.7
+
+Build & Runtime:
+  - Android SDK (for APK building)
+  - Gradle: 8.x (included in Android build)
+  - Java Development Kit (JDK): Required for Android builds
+
+Key Features:
+  - Supports both iOS and Android platforms
+  - Image capture/picking via expo-image-picker
+  - HTTP requests via Axios
+  - Tunnel support for development (--tunnel flag)
+
+================================================================================
+PART 2: FLASK BACKEND (Python)
+================================================================================
+
+Web Framework:
+  - Flask: (import: from flask import Flask, request, jsonify)
+  - Werkzeug: (import: from werkzeug.utils import secure_filename)
+
+Computer Vision & Deep Learning:
+  - OpenCV (cv2): Latest version
+    * Face color space conversion (BGR <-> RGB, HSV)
+    * Image resizing and preprocessing
+    * Used in: yolo_detector.py, facenet_embedder.py, lbp.py
+  
+  - PyTorch (torch): Latest version with CUDA support
+    * Deep learning framework for FaceNet embeddings
+    * Device management (CUDA/CPU)
+    * Used in: facenet_embedder.py
+  
+  - facenet-pytorch: Latest version
+    * InceptionResnetV1 pre-trained model (vggface2)
+    * Generates 512-dimensional face embeddings
+    * Used in: facenet_embedder.py
+  
+  - ultralytics (YOLO): Latest version
+    * YOLOv8n (nano) model for face detection
+    * Pre-trained weights: yolov8n.pt (local model storage)
+    * Fallback to official yolov8n if local unavailable
+    * Used in: yolo_detector.py
+
+Feature Extraction & Image Processing:
+  - scikit-image (skimage): Latest version
+    * Local Binary Pattern (LBP) feature extraction
+    * RGB to grayscale conversion
+    * Histogram computation
+    * Functions: local_binary_pattern(), rgb2gray()
+    * Used in: lbp.py
+  
+  - NumPy (numpy): Latest version
+    * Vector operations and matrix computations
+    * Normalization (L2 norm)
+    * Array operations for feature fusion
+    * Cosine similarity computation
+    * Used in: All modules
+
+Data Serialization & Persistence:
+  - pickle: Standard Python library
+    * Serialize/deserialize face embeddings database
+    * Store: data/face_db.pkl (binary format)
+    * Database Structure:
+      {
+        "PersonName": [
+          {"vec": np.ndarray (512,), "file": "path/to/image.jpg"},
+          ...
+        ],
+        ...
+      }
+
+Operating System & File Management:
+  - os: Standard Python library
+    * File path operations
+    * Directory creation and validation
+    * Model path resolution
+
+Code Organization:
+  - Python Standard Library: pickle, os, warnings
+
+================================================================================
+PART 3: PROJECT SOURCE CODE MODULES
+================================================================================
+
+Core Modules Breakdown:
+
+1. src/detectors/yolo_detector.py
+   Dependencies:
+   - ultralytics (YOLO)
+   - cv2 (OpenCV)
+   - numpy (np)
+   - os, warnings (std lib)
+   
+   Key Functions:
+   - detect_face(img_rgb) -> face_crop or None
+   - detect_faces_with_boxes(img_rgb) -> list of (x1,y1,x2,y2,score)
+
+2. src/embeddings/facenet_embedder.py
+   Dependencies:
+   - facenet_pytorch (InceptionResnetV1)
+   - torch (PyTorch)
+   - numpy (np)
+   - cv2 (OpenCV)
+   - os (std lib)
+   
+   Key Functions:
+   - get_embedding(face_rgb) -> np.ndarray (512,)
+   - Device: CUDA if available, else CPU
+
+3. src/features/lbp.py
+   Dependencies:
+   - skimage.feature (local_binary_pattern)
+   - skimage.color (rgb2gray)
+   - numpy (np)
+   
+   Key Functions:
+   - extract_upper_face(img_rgb) -> upper_half
+   - lbp_features(img_rgb, P=8, R=1) -> normalized_histogram (10,)
+
+4. src/features/fusion.py
+   Dependencies:
+   - numpy (np)
+   
+   Key Functions:
+   - l2_norm(v, eps=1e-12) -> normalized_vector
+   - fuse(embedding, lbp_vec) -> fused_vector (L2-normalized)
+
+5. src/recognition/recognize.py
+   Dependencies:
+   - numpy (np)
+   - pickle (std lib)
+   - typing (std lib)
+   
+   Key Functions:
+   - cosine(a, b) -> float (cosine similarity -1 to 1)
+   - load_db(path) -> Dict[str, List[dict]]
+   - identify(fused_vector, db, threshold, top_k) -> (name, score)
+   - compare_embeddings(probe, stored_list, threshold) -> (is_match, avg_score)
+
+6. src/database/build_database.py
+   Dependencies:
+   - os, pickle (std lib)
+   - All ML modules (detectors, embeddings, features)
+   
+   Key Functions:
+   - Bulk database creation from dataset folder structure
+   - Processes: Dataset-With mask/ folder recursively
+
+7. src/database/update_database.py
+   Dependencies:
+   - pickle, os (std lib)
+   - numpy (np)
+   - typing (std lib)
+   
+   Key Functions:
+   - load_face_db(path) -> Dict[str, List[dict]]
+   - save_face_db(db, path) -> bool
+   - add_person_to_db(db, name, embeddings, file_paths) -> int (count added)
+
+8. app.py (Flask Application)
+   Dependencies:
+   - flask (Flask, request, jsonify)
+   - werkzeug (secure_filename)
+   - os, cv2, numpy, pickle (std lib + external)
+   - All internal modules
+   
+   Key Endpoints:
+   - POST /recognize - Face recognition
+   - POST /add-person - Add new person to database
+   
+   Configuration:
+   - UPLOAD_FOLDER: static/uploads
+   - Runs on: host="0.0.0.0", port=5000
+
+================================================================================
+PART 4: DATABASE & DATA FILES
+================================================================================
+
+Persistent Data:
+  - data/face_db.pkl
+    * Binary pickle file
+    * Dictionary: {person_name: [{"vec": embedding, "file": path}, ...]}
+    * Updated via: POST /add-person endpoint
+    * Loaded by: recognize.py, app.py
+
+Model Files:
+  - yolov8n.pt
+    * YOLOv8 nano model weights
+    * Location: FlaskProject/yolov8n.pt (or models/yolov8n-face.pt)
+    * Size: ~6.3 MB
+    * Auto-downloaded if missing
+
+Uploaded Images:
+  - static/uploads/
+    * Temporary image storage during recognition/enrollment
+    * Cleaned up periodically or manually
+
+================================================================================
+PART 5: COMPLETE DEPENDENCY LIST WITH VERSIONS
+================================================================================
+
+JAVASCRIPT/NODE.JS PACKAGES (Mobile):
+  axios                      ^1.13.2
+  expo                       ~54.0.25
+  expo-image-picker          ^17.0.8
+  expo-modules-core          ^3.0.26
+  expo-module-scripts        ^5.0.7 (dev)
+  react                      19.1.0
+  react-native               0.81.5
+
+PYTHON PACKAGES (Backend):
+  Flask                      (Latest, from pip)
+  Werkzeug                   (Latest, from Flask dependency)
+  opencv-python (cv2)        4.x (Latest)
+  numpy                      1.24+ (Latest)
+  torch                      2.0+ (Latest, with CUDA support recommended)
+  torchvision                2.0+ (Latest)
+  facenet-pytorch            0.2.2+ (Latest)
+  ultralytics (YOLO)         8.x (Latest)
+  scikit-image (skimage)     0.20+ (Latest)
+  scikit-learn (sklearn)     (Optional, for advanced ML)
+
+PYTHON STANDARD LIBRARY (No installation needed):
+  pickle
+  os
+  warnings
+  typing
+  json
+  logging
+
+BUILD & DEPLOYMENT TOOLS:
+  Gradle                     8.x (Android build)
+  Android SDK                API 34+ (for Android builds)
+  Java Development Kit       11+ (for Android builds)
+  ngrok                      (Optional, for HTTPS tunneling)
+
+================================================================================
+PART 6: SYSTEM REQUIREMENTS & ENVIRONMENT
+================================================================================
+
+Backend (Flask Server):
+  - Python: 3.8+
+  - OS: Windows, Linux, macOS
+  - RAM: 4GB minimum (8GB recommended for CUDA)
+  - GPU: NVIDIA CUDA-capable GPU (optional but recommended)
+  - CUDA Toolkit: 11.8+ (if using GPU)
+  - cuDNN: 8.x (if using GPU)
+
+Frontend (Mobile):
+  - Node.js: 14+ (for development)
+  - npm/yarn: Latest
+  - Expo CLI: Latest (bundled in project)
+  - Android SDK: API 34+ (for Android target)
+  - Xcode: 14+ (for iOS development)
+
+Network:
+  - Local LAN connectivity between mobile device and Flask server
+  - Or ngrok tunnel for remote access (HTTPS)
+  - Port 5000: Flask backend
+  - Port 19000-19001: Expo dev server (development only)
+
+================================================================================
+PART 7: API & INTEGRATION POINTS
+================================================================================
+
+Flask Endpoints:
+  1. POST /recognize
+     Input: image (single file)
+     Output: {
+       "success": true,
+       "name": "PersonName",
+       "score": 0.85,
+       "masked": false,
+       "name_masked": null,
+       "score_masked": 0.0,
+       "name_unmasked": "PersonName",
+       "score_unmasked": 0.95,
+       "top_matches": [{"person": "...", "score": 0.9}, ...]
+     }
+
+  2. POST /add-person
+     Input: name (string), images (multiple files)
+     Output: {
+       "status": "ok",
+       "name": "PersonName",
+       "added": 10,
+       "files": ["/path/to/img1.jpg", ...]
+     }
+
+Mobile API Client (Mobile/api/client.js):
+  - Base URL: http://{debuggerHost_IP}:5000 (derived from Expo)
+  - Fallback: http://127.0.0.1:5000
+  - Timeout: 60000ms
+  - Uses Axios for HTTP requests
+
+================================================================================
+PART 8: FEATURE PIPELINE ARCHITECTURE
+================================================================================
+
+Recognition Pipeline:
+  1. Input: Image (JPEG/PNG)
+  2. YOLO Detection: Detect face region (ultralytics/YOLO)
+  3. Face Crop: Extract and resize to 160x160
+  4. FaceNet Embedding: Generate 512-dim vector (facenet_pytorch)
+  5. LBP Features: Extract histogram from upper face (scikit-image)
+  6. Feature Fusion: Concatenate and L2-normalize (numpy)
+  7. Cosine Similarity: Compare against stored embeddings
+  8. Identification: Return best matching person + score
+
+Enrollment Pipeline (Add Person):
+  1. Input: Name + 10+ images
+  2. For each image:
+     a. YOLO detects face
+     b. Extract embedding (FaceNet)
+     c. Extract LBP features
+     d. Fuse features
+  3. Store in face_db.pkl
+  4. Update in-memory cache
+  5. Response: success status + count added
+
+================================================================================
+PART 9: KEY ALGORITHMS & LIBRARIES
+================================================================================
+
+Face Detection:
+  - Algorithm: YOLOv8 Nano (Nano variant for speed)
+  - Library: ultralytics
+  - Pre-trained: vggface2 weights or yolov8n (official)
+
+Face Embedding:
+  - Algorithm: FaceNet with InceptionResnetV1
+  - Library: facenet-pytorch
+  - Output: 512-dimensional feature vector
+  - Training: Pre-trained on vggface2 dataset
+
+Face Features (Texture):
+  - Algorithm: Local Binary Pattern (LBP)
+  - Library: scikit-image
+  - Resolution: Uniform LBP with P=8, R=1
+  - Output: Histogram of 10 bins (normalized)
+
+Feature Fusion:
+  - Method: Concatenation + L2 normalization
+  - Input: FaceNet embedding (512) + LBP histogram (10)
+  - Output: Fused vector (522-dim, unit-normalized)
+
+Similarity Matching:
+  - Metric: Cosine Similarity
+  - Range: [-1, 1] (typically [0, 1] for normalized vectors)
+  - Threshold: 0.6 (configurable)
+
+Database Format:
+  - Serialization: Python pickle (binary)
+  - Structure: Dictionary (person_name -> list of embeddings)
+  - Persistence: data/face_db.pkl
+
+================================================================================
+PART 10: FILE STRUCTURE SUMMARY
+================================================================================
+
+FlaskProject/
+├── app.py                          [Flask app with /recognize, /add-person endpoints]
+├── data/
+│   └── face_db.pkl                 [Embedding database]
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── uploads/                    [Temporary image uploads]
+├── src/
+│   ├── database/
+│   │   ├── build_database.py       [Bulk DB creation]
+│   │   └── update_database.py      [Dynamic enrollment functions]
+│   ├── detectors/
+│   │   └── yolo_detector.py        [Face detection with YOLO]
+│   ├── embeddings/
+│   │   └── facenet_embedder.py     [FaceNet embedding generation]
+│   ├── features/
+│   │   ├── lbp.py                  [LBP feature extraction]
+│   │   └── fusion.py               [Feature fusion]
+│   ├── recognition/
+│   │   └── recognize.py            [Identification & matching]
+│   └── utils/
+│       └── image_utils.py          [Utility functions]
+├── scripts/
+│   ├── accuracy_only.py
+│   ├── build_db_from_csv.py
+│   ├── inspect_debug_face.py
+│   ├── inspect_misclassified.py
+│   └── visualize_detection.py
+└── yolov8n.pt                      [YOLO model weights (optional)]
+
+Mobile/
+├── App.js                          [Entry point, navigator]
+├── app.json                        [Expo config]
+├── package.json                    [Dependencies]
+├── api/
+│   └── client.js                   [Axios client with adaptive BASE_URL]
+├── components/
+│   └── UploadButton.js             [Reusable upload button]
+├── screens/
+│   ├── HomeScreen.js               [Recognition interface]
+│   └── AddPersonScreen.js          [Enrollment interface, 10+ images]
+└── android/                        [Android build files]
+
+================================================================================
+END OF INVENTORY
+================================================================================
+Document generated for comprehensive library and dependency tracking.
+All versions are as of December 7, 2025.
